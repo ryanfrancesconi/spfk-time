@@ -400,6 +400,26 @@
             #expect(abs(AVAudioTime.seconds(forHostTime: timer.avStartTime.hostTime) - 999) < 1e-6)
         }
 
+        /// A pause and resume with no tick since a retime was reached keep its rate and position.
+        @Test func aReachedRetimeSurvivesPauseAndResumeWithoutATick() {
+            let (timer, mock, host) = makeTimer()
+            timer.start(at: 0, hostTime: host.ticks)
+            timer.retime(rate: 0.5, atHostTime: AVAudioTime.hostTime(forSeconds: 1001))
+
+            // Position 1 at the fold, then one second at half rate.
+            host.seconds = 1002
+            timer.pause()
+            #expect(abs(timer.currentTime - 1.5) < 1e-6)
+
+            host.seconds = 1010
+            timer.resume()
+            #expect(timer.rate == 0.5)
+
+            host.seconds = 1012
+            mock.fireTick()
+            #expect(abs(timer.currentTime - 2.5) < 1e-6)
+        }
+
         @Test func aRetimeWhileStoppedIsIgnored() {
             let (timer, _, host) = makeTimer()
             timer.retime(rate: 2, atHostTime: host.ticks)

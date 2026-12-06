@@ -196,9 +196,13 @@
             send(event: .state(.stop))
         }
 
-        /// Pauses playback, preserving the current position for later resume.
+        /// Pauses playback, keeping the position reached by now for ``resume()``.
         public func pause() {
             guard isRunning else { return }
+
+            let now = AVAudioTime.seconds(forHostTime: hostClock())
+            clock.applyChanges(through: now)
+            currentTime = clock.position(at: now)
 
             internalTimer.suspend()
             isPaused = true
@@ -211,7 +215,7 @@
             isPaused = false
 
             clock = TransportClock(
-                position: currentTime, hostTime: AVAudioTime.seconds(forHostTime: hostClock()), rate: clock.rate
+                position: currentTime, hostTime: AVAudioTime.seconds(forHostTime: hostClock()), rate: clockNow.rate
             )
 
             internalTimer.resume()
