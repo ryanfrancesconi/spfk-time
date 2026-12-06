@@ -384,6 +384,22 @@
             #expect(abs(timer.currentTime - 1.5) < 1e-6)
         }
 
+        /// A display link that stops ticking (a sleeping display) must not leave the rate and origin
+        /// behind a change that has been reached.
+        @Test func aReachedRetimeReadsWithoutATick() {
+            let (timer, _, host) = makeTimer()
+            timer.start(at: 0, hostTime: host.ticks)
+            timer.retime(rate: 0.5, atHostTime: AVAudioTime.hostTime(forSeconds: 1001))
+
+            host.seconds = 1000.5
+            #expect(timer.rate == 1)
+
+            host.seconds = 1002
+            #expect(timer.rate == 0.5)
+            // Position 1 at the fold, at half rate: zero two seconds before it.
+            #expect(abs(AVAudioTime.seconds(forHostTime: timer.avStartTime.hostTime) - 999) < 1e-6)
+        }
+
         @Test func aRetimeWhileStoppedIsIgnored() {
             let (timer, _, host) = makeTimer()
             timer.retime(rate: 2, atHostTime: host.ticks)

@@ -29,11 +29,19 @@
 
         /// The host time at which the position would be zero at the current rate.
         public var avStartTime: AVAudioTime {
-            AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: max(0, clock.origin)))
+            AVAudioTime(hostTime: AVAudioTime.hostTime(forSeconds: max(0, clockNow.origin)))
         }
 
         /// Source seconds per second of playback.
-        public var rate: Double { clock.rate }
+        public var rate: Double { clockNow.rate }
+
+        /// ``clock`` with the changes reached by now applied, which a tick does only while the
+        /// display link fires.
+        private var clockNow: TransportClock {
+            var clock = clock
+            clock.applyChanges(through: AVAudioTime.seconds(forHostTime: hostClock()))
+            return clock
+        }
 
         private let internalTimer: TimerModel
 
