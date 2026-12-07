@@ -16,6 +16,12 @@ which this package extends.
 - Time-to-pixel mapping for rulers and timelines
 - A display-linked transport timer that follows playback rate changes (macOS only)
 
+## Concurrency
+
+Swift 6 language mode with strict concurrency checking. `TransportTimer` is created on the main
+actor from a view, window or screen, and its display link delivers events on the main thread. It
+is a class that is not `Sendable`, so use it from the main actor. Timeline drawing is `@MainActor`.
+
 ## About
 
 Spongefork is the personal software projects of musician and developer [Ryan Francesconi](https://spongefork.com). Dedicated to creative sound manipulation, his first application, Spongefork, was released in 1999 for macOS 8. From 2026, Spongefork returns as his software container for more musical experimentation. In addition to [software releases](https://spongefork.com/shadowtag/), open source components can be found on his [GitHub page](https://github.com/ryanfrancesconi).
