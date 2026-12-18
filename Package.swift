@@ -19,6 +19,7 @@ let package = Package(
         .package(url: "https://github.com/ryanfrancesconi/spfk-utils", from: "1.6.1"),
         .package(url: "https://github.com/ryanfrancesconi/spfk-testing", from: "1.1.0"),
         .package(url: "https://github.com/orchetect/swift-timecode", from: "3.1.4"),
+        .package(url: "https://github.com/apple/swift-numerics", from: "1.1.1"),
     ],
     targets: [
         .target(
@@ -27,7 +28,8 @@ let package = Package(
                 .product(name: "SPFKBase", package: "spfk-base"),
                 .product(name: "SPFKAudioBase", package: "spfk-audio-base"),
                 .product(name: "SPFKUtils", package: "spfk-utils"),
-                .product(name: "SwiftTimecode", package: "swift-timecode")
+                .product(name: "SwiftTimecode", package: "swift-timecode"),
+                .product(name: "Numerics", package: "swift-numerics"),
             ]
         ),
         .testTarget(
@@ -35,6 +37,7 @@ let package = Package(
             dependencies: [
                 .targetItem(name: "SPFKTime", condition: nil),
                 .product(name: "SPFKTesting", package: "spfk-testing"),
+                .product(name: "Numerics", package: "swift-numerics"),
             ]
         ),
     ]
